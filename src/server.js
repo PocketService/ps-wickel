@@ -11,6 +11,7 @@ import { api } from './api.js';
 import { neueGrenzen, starteAufraeumen } from './grenzen.js';
 import { planen } from './osm.js';
 import { seite } from './seite.js';
+import { admin } from './admin.js';
 
 export function konfig(env = process.env) {
   return {
@@ -69,7 +70,7 @@ const VENDOR = {
 };
 const TYP = { js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2' };
 
-export function baueApp({ db, grenzen, k = konfig() }) {
+export function baueApp({ db, grenzen, k = konfig(), adminOpt = {} }) {
   const app = new Hono();
   const koepfe = sicherheitsKoepfe(k);
   const vendor = Object.fromEntries(Object.entries(VENDOR).map(([n, p]) => [n, readFileSync(p)]));
@@ -102,9 +103,12 @@ export function baueApp({ db, grenzen, k = konfig() }) {
     });
   }
 
+  // Kurz cachen, dann beim Server nachfragen (Last-Modified) – sonst bleibt nach einem Update altes JS hängen
+  app.use('/static/*', async (c, next) => { await next(); c.header('Cache-Control', 'no-cache'); });
   app.use('/static/*', serveStatic({ root: './public', rewriteRequestPath: (p) => p.replace(/^\/static/, '') }));
   app.use('/api/*', bodyLimit({ maxSize: 4 * 1024, onError: (c) => c.json({ fehler: 'zu groß' }, 413) }));
   app.route('/api', api(db, grenzen));
+  app.route('/admin', admin(db, adminOpt));
 
   app.get('/', (c) => c.html(seite(k)));
 

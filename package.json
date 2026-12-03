@@ -11,7 +11,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "bash scripts/dev.sh",
-    "osm": "node src/osm.js",
+    "osm": "DB_PATH=${DB_PATH:-./data/dev.sqlite3} node src/osm.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

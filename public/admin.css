@@ -1,0 +1,11 @@
+body.admin { overflow: auto; height: auto; padding: 16px; max-width: 900px; margin: 0 auto; }
+.admin-kopf { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+.admin-kopf .logo { background: var(--flaeche); border: 1.5px solid var(--linie); box-shadow: 2px 2px 0 var(--linie); margin: 0; }
+.admin-kopf small { font: 700 11px var(--mono); text-transform: uppercase; color: var(--leise); margin-left: 6px; }
+.admin section { margin-bottom: 28px; }
+.admin-liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.admin-ort { display: flex; justify-content: space-between; gap: 12px; align-items: center; background: var(--flaeche);
+  border: 1.5px solid var(--linie); padding: 10px 12px; }
+.admin-ort small { color: var(--leise); font: 11px var(--mono); }
+.admin-knoepfe { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.admin-knoepfe form, .admin-kopf form { margin: 0; }
