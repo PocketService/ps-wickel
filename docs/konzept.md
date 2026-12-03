@@ -62,6 +62,8 @@ Betrieb (Server, Proxy, Backup) ist in der internen Betriebsdoku von Pocket Serv
 Grundsatz: **auf der Platte liegt nichts, das auf eine Person zurückführt.** Keine IP, kein IP-Hash, keine
 Geräte-Kennung, keine Einzelstimmen. Damit ist Missbrauch nicht unmöglich, nur mühsam — der Rest ist Prüfung
 durch dich. Für eine Wickeltisch-Karte ist das angemessen; es geht um nichts, das sich zu fälschen lohnt.
+Dazu gehört: **kein Zugriffsprotokoll** im vorgeschalteten Webserver (Caddy) und keine Anfrage-Logs in der App.
+Die Datenschutzerklärung (`/datenschutz`) sagt genau das zu – wer daran etwas ändert, muss sie mitziehen.
 
 | Gefahr | Maßnahme |
 |---|---|

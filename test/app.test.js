@@ -169,3 +169,12 @@ test('„gibt es nicht mehr“: unbekannte Orte verbrauchen nichts, je Netz begr
   for (const id of ids) status.push((await post(`/api/orte/${id}/stimme`, { merkmal: 'weg' }, '10.0.0.77')).status);
   assert.deepEqual(status.slice(5), [429, 429]);
 });
+
+test('Impressum und Datenschutz sind erreichbar', async () => {
+  const { anfrage } = aufbau();
+  for (const pfad of ['/impressum', '/datenschutz']) {
+    const r = await anfrage(pfad);
+    assert.equal(r.status, 200);
+    assert.match(await r.text(), /wickel@pocket-service\.com/);
+  }
+});
