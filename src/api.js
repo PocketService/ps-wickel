@@ -16,7 +16,23 @@ export function ipVon(c, trustProxy = process.env.TRUST_PROXY === '1') {
   try { return getConnInfo(c).remote.address || 'unbekannt'; } catch { return 'unbekannt'; }
 }
 
-export function api(db, grenzen, { ip = ipVon } = {}) {
+/**
+ * Für Grenzen und Doppelstimmen zählt das Netz, nicht die Einzeladresse: Ein IPv6-Anschluss hat einen ganzen
+ * /64-Block, darin kann man beliebig viele Adressen nehmen. IPv4 bleibt die einzelne Adresse.
+ */
+export function netzVon(adresse) {
+  const a = String(adresse || '').trim().toLowerCase();
+  const v4 = a.match(/^(?:::ffff:)?(\d+\.\d+\.\d+\.\d+)$/);
+  if (v4) return v4[1];
+  if (!a.includes(':')) return a || 'unbekannt';
+  const [links, rechts = ''] = a.split('::');
+  const l = links ? links.split(':') : [];
+  const r = rechts ? rechts.split(':') : [];
+  const gruppen = a.includes('::') ? [...l, ...Array(8 - l.length - r.length).fill('0'), ...r] : l;
+  return gruppen.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+
+export function api(db, grenzen, { ip = (c) => netzVon(ipVon(c)) } = {}) {
   const app = new Hono();
 
   const zuViele = (c) => c.json({ fehler: 'Zu viele Anfragen, bitte kurz warten.' }, 429);
@@ -51,6 +67,8 @@ export function api(db, grenzen, { ip = ipVon } = {}) {
       const o = ortLesen(db, id);
       return o ? c.json({ ort: o, gezaehlt: false }) : c.json({ fehler: 'nicht gefunden' }, 404);
     }
+    // Ausblenden ist die einzige zerstörerische Stimme: Obergrenze über alle Nutzer zusammen
+    if (merkmal === 'weg' && an && !grenzen.wegGesamt.erlaubt('alle')) return zuViele(c);
     const anzahl = stimmeZaehlen(db, id, merkmal, an ? +1 : -1);
     if (anzahl === null) return c.json({ fehler: 'nicht gefunden' }, 404);
     an ? grenzen.abgestimmt.merke(schluessel) : grenzen.abgestimmt.vergiss(schluessel);

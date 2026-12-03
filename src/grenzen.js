@@ -54,6 +54,7 @@ export function neueGrenzen() {
     lesen: new Fenster(300, MINUTE),
     stimmen: new Fenster(60, STUNDE),
     melden: new Fenster(5, STUNDE),
+    wegGesamt: new Fenster(30, STUNDE),
     abgestimmt: new Gedaechtnis(24 * STUNDE),
   };
 }

@@ -4,6 +4,7 @@ import { oeffne, osmUebernehmen, ortLesen } from '../src/db.js';
 import { neueGrenzen, Fenster, Gedaechtnis } from '../src/grenzen.js';
 import { pruefeMeldung, parseBbox, imGebiet } from '../src/regeln.js';
 import { umwandeln } from '../src/osm.js';
+import { netzVon } from '../src/api.js';
 import { baueApp, konfig } from '../src/server.js';
 
 const BERLIN = { lat: 52.52, lon: 13.405 };
@@ -140,4 +141,19 @@ test('Sicherheit: Kopfzeilen, Ausschnitt-Grenze, große Körper', async () => {
   assert.equal(riesig.status, 413);
   const vendor = await anfrage('/vendor/../../package.json');
   assert.equal(vendor.status, 404);
+});
+
+test('Netz: IPv6 zählt als /64-Block, IPv4 einzeln', async () => {
+  assert.equal(netzVon('2001:db8:1:2:aaaa::1'), '2001:db8:1:2::/64');
+  assert.equal(netzVon('2001:db8:1:2:ffff:1:2:3'), '2001:db8:1:2::/64');
+  assert.equal(netzVon('2001:db8::1'), '2001:db8:0:0::/64');
+  assert.equal(netzVon('::ffff:10.0.0.1'), '10.0.0.1');
+  assert.equal(netzVon('10.0.0.1'), '10.0.0.1');
+  // Zwei Adressen aus demselben Block können nicht zweimal „gibt es nicht mehr“ drücken
+  const { post, db } = aufbau();
+  osmUebernehmen(db, [{ ref: 'node/3', ...BERLIN, name: 'WC', art: '', wo: '', gebuehr: 0, oeffnung: '', wert: 'yes' }]);
+  const id = db.prepare('SELECT id FROM ort').get().id;
+  await post(`/api/orte/${id}/stimme`, { merkmal: 'weg' }, '2001:db8:1:2::a');
+  await post(`/api/orte/${id}/stimme`, { merkmal: 'weg' }, '2001:db8:1:2::b');
+  assert.equal(ortLesen(db, id)?.zaehler.weg, 1);
 });
