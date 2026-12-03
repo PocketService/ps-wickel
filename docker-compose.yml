@@ -1,4 +1,4 @@
-# Vorlage für den Betrieb (Server-Details stehen in der internen Betriebsdoku).
+# Betrieb: die Pipeline (.forgejo/workflows/deploy.yml) legt diese Datei nach /opt/ps/wickel und setzt IMAGE_TAG in .env.
 services:
   ps-wickel:
     image: git.ps.zone/pocketservice/ps-wickel:${IMAGE_TAG:?}
@@ -12,6 +12,7 @@ services:
       TRUST_PROXY: "1"
     volumes:
       - ./data:/data
+      - ./karte:/karte:ro
     read_only: true
     tmpfs:
       - /tmp
