@@ -178,3 +178,12 @@ test('Impressum und Datenschutz sind erreichbar', async () => {
     assert.match(await r.text(), /wickel@pocket-service\.com/);
   }
 });
+
+test('Kartenschriften und Kartendatei kommen vom eigenen Server, ohne Pfad-Ausbruch', async () => {
+  const { anfrage } = aufbau();
+  for (const p of ['/karte-assets/..%2F..%2Fpackage.json', '/karte-assets/%2e%2e/package.json', '/karte-assets/../package.json']) {
+    assert.equal((await anfrage(p)).status, 404, p);
+  }
+  // Ohne Datei: 404 statt Absturz
+  assert.equal((await anfrage('/karte.pmtiles', { headers: { range: 'bytes=0-15' } })).status, 404);
+});

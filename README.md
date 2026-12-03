@@ -14,9 +14,15 @@ Ein Nebenprojekt von [Pocket Service](https://pocket-service.com). Stand: erste 
 ```sh
 npm install
 npm run osm   # einmal: Wickeltische DE + AT aus OpenStreetMap holen (dauert ein paar Minuten)
-npm run dev   # http://127.0.0.1:8790 – Kartendatei wird von Protomaps durchgereicht
+npm run dev   # http://127.0.0.1:8790 – Kartendatei wird von Protomaps durchgereicht, Schriften holt scripts/karten-assets.sh
 npm test
 ```
 
 Aufbau: Node 22, [Hono](https://hono.dev), SQLite, [MapLibre](https://maplibre.org) mit einer
 [Protomaps](https://protomaps.com)-Karte. Keine Cookies, keine fremden Skripte, keine gespeicherten IPs.
+
+## Betrieb
+
+Merge auf `main` testet, baut das Image und rollt es aus (`.forgejo/workflows/deploy.yml`). Auf dem Server liegen nur
+`.env`, `data/` (SQLite) und `karte/karte.pmtiles` (Ausschnitt Deutschland + Österreich aus dem Protomaps-Tagesbuild).
+Kein Zugriffsprotokoll im vorgeschalteten Webserver – das sagt die Datenschutzerklärung zu.

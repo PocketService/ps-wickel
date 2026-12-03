@@ -1,0 +1,75 @@
+name: Testen, bauen, ausrollen
+
+# Merge auf main -> Tests -> Image mit unveränderlichem SHA-Tag -> Compose auf den Server -> IMAGE_TAG setzen,
+# pull + up -> Gesundheitsprüfung. .env, data/ und karte/ liegen nur auf dem Server.
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ausrollen
+  cancel-in-progress: false
+
+env:
+  ZIEL: wickel.cloud
+  ORDNER: /opt/ps/wickel
+  # Fingerabdruck des Server-Schlüssels (ED25519), damit die Pipeline nur mit diesem Server spricht
+  HOSTKEY_SHA256: AsvLQoomgtp3x0Xm1Xo+SZHkKVwcC9GMzNsfj/ALYJA
+
+jobs:
+  ausrollen:
+    runs-on: docker
+    container:
+      image: catthehacker/ubuntu:act-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tests
+        run: npm ci && npm test
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: git.ps.zone
+          username: pocketservice-ci
+          password: ${{ secrets.REGISTRY_PUSH_TOKEN }}
+
+      - uses: docker/build-push-action@v5
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+          tags: git.ps.zone/pocketservice/ps-wickel:${{ github.sha }}
+
+      - name: SSH vorbereiten (Server-Schlüssel geprüft)
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY_PS_LAB }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          umask 077
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          ssh-keyscan -t ed25519 "$ZIEL" 2>/dev/null > ~/.ssh/known_hosts
+          ssh-keygen -lf ~/.ssh/known_hosts | grep -q "SHA256:$HOSTKEY_SHA256" || { echo "::error::Unbekannter Server-Schlüssel"; exit 1; }
+
+      - name: Ausrollen
+        run: |
+          set -euo pipefail
+          SSH="ssh -i $HOME/.ssh/id_deploy -o IdentitiesOnly=yes ps-deploy@$ZIEL"
+          scp -i ~/.ssh/id_deploy -o IdentitiesOnly=yes docker-compose.yml "ps-deploy@$ZIEL:$ORDNER/docker-compose.yml"
+          $SSH "cd $ORDNER && sed -i 's/^IMAGE_TAG=.*/IMAGE_TAG=${{ github.sha }}/' .env && grep -q '^IMAGE_TAG=${{ github.sha }}$' .env && docker compose pull && docker compose up -d && docker compose ps"
+
+      - name: Gesundheitsprüfung
+        run: |
+          for i in $(seq 1 20); do
+            curl -fsS "https://$ZIEL/healthz" && exit 0
+            sleep 3
+          done
+          echo "::error::https://$ZIEL/healthz antwortet nicht"; exit 1

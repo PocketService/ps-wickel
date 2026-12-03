@@ -19,7 +19,8 @@ export function konfig(env = process.env) {
     port: Number(env.PORT || 8080),
     pmtilesUrl: env.PMTILES_URL || '/karte.pmtiles',
     pmtilesUpstream: env.PMTILES_UPSTREAM || '',
-    kartenAssets: (env.KARTEN_ASSETS || 'https://protomaps.github.io/basemaps-assets').replace(/\/$/, ''),
+    kartenAssets: (env.KARTEN_ASSETS || '/karte-assets').replace(/\/$/, ''),
+    kartenDatei: env.KARTEN_DATEI || '/karte/karte.pmtiles',
     osmAbgleich: env.OSM_ABGLEICH !== '0',
     version: env.GIT_SHA || 'dev',
   };
@@ -92,8 +93,16 @@ export function baueApp({ db, grenzen, k = konfig(), adminOpt = {} }) {
     return c.body(inhalt);
   });
 
-  // Nur Entwicklung: Kartendatei als Bereichsabruf von Protomaps durchreichen. Im Betrieb liefert Caddy die Datei.
-  if (k.pmtilesUpstream) {
+  // Schriften und Symbole der Karte: im Image unter ./karte-assets (scripts/karten-assets.sh)
+  app.use('/karte-assets/*', async (c, next) => { await next(); if (c.res.status === 200) c.header('Cache-Control', 'public, max-age=604800'); });
+  app.use('/karte-assets/*', serveStatic({ root: './karte-assets', rewriteRequestPath: (p) => p.replace(/^\/karte-assets/, '') }));
+
+  // Kartendatei: im Betrieb eine Datei auf dem Server (Bereichsabruf beantwortet serveStatic mit 206).
+  // In der Entwicklung als Bereichsabruf von Protomaps durchgereicht.
+  if (!k.pmtilesUpstream) {
+    app.use('/karte.pmtiles', async (c, next) => { await next(); if (c.res.ok) c.header('Cache-Control', 'public, max-age=86400'); });
+    app.get('/karte.pmtiles', serveStatic({ path: k.kartenDatei }));
+  } else {
     app.get('/karte.pmtiles', async (c) => {
       const headers = { 'User-Agent': 'wickel.cloud-dev/0.1' };
       if (c.req.header('range')) headers.Range = c.req.header('range');
