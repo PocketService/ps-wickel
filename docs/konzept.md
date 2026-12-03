@@ -51,7 +51,8 @@ Größe einige GB, **nicht geprüft**) liegt auf dem Server und wird direkt von 
 Ortsnamen und die Symbole. Die Optik bestimmt eine Stil-Datei: Farben, welche Ebenen sichtbar sind, welche
 Beschriftungen, wie dick Straßen sind. Wir können die Karte also ganz in den PS-Stil ziehen (Papier-Grund,
 graue Straßen, Orange nur für Wickeltische) und Unwichtiges weglassen, etwa Hausnummern oder Gewerbegebiete.
-Stilwahl über 2–3 gerenderte Varianten. Aktualisieren: Kartendatei alle paar Monate neu ziehen, reicht völlig.
+Gewählt am 03.12. aus drei Varianten: **„Papier warm“** (warmer Papiergrund, grüne Parks, blaues Wasser, weiße
+Straßen, keine Geschäftssymbole) — Farben in `public/karte/stil.js`. Aktualisieren: Kartendatei alle paar Monate neu ziehen, reicht völlig.
 
 **Ausrollen:** Image über Forgejo-CI, Tag `vX.Y.Z` gepinnt, Diun-Label, Healthcheck auf `127.0.0.1`.
 Betrieb (Server, Proxy, Backup) ist in der internen Betriebsdoku von Pocket Service beschrieben, nicht hier. SQLite im WAL-Modus; zusätzlich vor dem Backup `VACUUM INTO` für eine stimmige Kopie.
