@@ -71,7 +71,10 @@ test('Admin: Anmeldung, Liste, Freigeben – nur mit gleicher Herkunft', async (
 
   const fremd = await app.request(`/admin/orte/${id}/freigeben`, { method: 'POST', headers: { cookie: sitzung, host: 'localhost', origin: 'https://boese.example' } });
   assert.equal(fremd.status, 403);
-  const ok = await app.request(`/admin/orte/${id}/freigeben`, { method: 'POST', headers: { cookie: sitzung, host: 'localhost', origin: 'http://localhost' } });
+  const quer = await app.request(`/admin/orte/${id}/freigeben`, { method: 'POST', headers: { cookie: sitzung, host: 'localhost', origin: 'null', 'sec-fetch-site': 'cross-site' } });
+  assert.equal(quer.status, 403);
+  // So schickt es ein echter Browser bei no-referrer
+  const ok = await app.request(`/admin/orte/${id}/freigeben`, { method: 'POST', headers: { cookie: sitzung, host: 'localhost', origin: 'null', 'sec-fetch-site': 'same-origin' } });
   assert.equal(ok.status, 302);
   assert.equal(db.prepare('SELECT status FROM ort WHERE id = ?').get(id).status, 'aktiv');
 });

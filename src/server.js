@@ -103,6 +103,8 @@ export function baueApp({ db, grenzen, k = konfig(), adminOpt = {} }) {
     });
   }
 
+  // Kurz cachen, dann beim Server nachfragen (Last-Modified) – sonst bleibt nach einem Update altes JS hängen
+  app.use('/static/*', async (c, next) => { await next(); c.header('Cache-Control', 'no-cache'); });
   app.use('/static/*', serveStatic({ root: './public', rewriteRequestPath: (p) => p.replace(/^\/static/, '') }));
   app.use('/api/*', bodyLimit({ maxSize: 4 * 1024, onError: (c) => c.json({ fehler: 'zu groß' }, 413) }));
   app.route('/api', api(db, grenzen));

@@ -45,7 +45,10 @@ export async function holen({ fetchFn = fetch, server = SERVER } = {}) {
         signal: AbortSignal.timeout(6 * 60_000),
       });
       if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
-      const j = await r.json();
+      const text = await r.text();
+      let j;
+      // Überlastet antwortet Overpass teils mit 200 und einer XML/HTML-Fehlerseite
+      try { j = JSON.parse(text); } catch { throw new Error(`${url}: keine JSON-Antwort (${text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120)})`); }
       if (!Array.isArray(j.elements)) throw new Error(`${url}: keine elements`);
       if (j.remark && /error|timed out/i.test(j.remark)) throw new Error(`${url}: ${j.remark.slice(0, 200)}`);
       return j.elements.map(umwandeln).filter(Boolean);

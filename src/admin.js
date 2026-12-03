@@ -40,10 +40,15 @@ function rahmen(titel, inhalt) {
 <main>${inhalt.main}</main></body></html>`;
 }
 
-/** Gleiche Herkunft für Schreib-Aktionen (zusätzlich zu SameSite=Lax). */
+/**
+ * Gleiche Herkunft für Schreib-Aktionen (zusätzlich zu SameSite=Lax). Wegen Referrer-Policy no-referrer schicken
+ * Browser bei Formularen „Origin: null“ – maßgeblich ist daher Sec-Fetch-Site, das Seiten nicht setzen können.
+ */
 function gleicheHerkunft(c) {
+  const seite = c.req.header('sec-fetch-site');
+  if (seite) return seite === 'same-origin';
   const origin = c.req.header('origin');
-  if (!origin) return false;
+  if (!origin || origin === 'null') return false;
   const host = c.req.header('x-forwarded-host') || c.req.header('host');
   try { return new URL(origin).host === host; } catch { return false; }
 }
