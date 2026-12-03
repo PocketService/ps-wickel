@@ -90,6 +90,14 @@ karte.on('load', () => {
   karte.on('mouseenter', 'orte', () => { karte.getCanvas().style.cursor = 'pointer'; });
   karte.on('mouseleave', 'orte', () => { karte.getCanvas().style.cursor = ''; });
   laden();
+  // Direktlink /?ort=123 (z. B. aus der Admin-Seite)
+  const direkt = Number(new URLSearchParams(location.search).get('ort'));
+  if (direkt) fetch(`/api/orte/${direkt}`).then((r) => (r.ok ? r.json() : null)).then((o) => {
+    if (!o) { status('Ort nicht (mehr) sichtbar'); return; }
+    orte.set(o.id, o);
+    karte.jumpTo({ center: [o.lon, o.lat], zoom: 17 });
+    zeigeOrt(o);
+  }).catch(() => {});
 });
 
 karte.on('click', (e) => {
