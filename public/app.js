@@ -41,13 +41,15 @@ maplibregl.setWorkerUrl('/vendor/maplibre-gl-csp-worker.js');
 const protokoll = new pmtiles.Protocol();
 maplibregl.addProtocol('pmtiles', protokoll.tile);
 const pmtilesUrl = new URL(K.pmtiles, location.href).href;
+// MapLibre verlangt volle Adressen für Schriften und Symbole
+const assetsUrl = new URL(K.assets, location.href).href.replace(/\/$/, '');
 
 const karte = new maplibregl.Map({
   container: 'karte',
   style: {
     version: 8,
-    glyphs: `${K.assets}/fonts/{fontstack}/{range}.pbf`,
-    sprite: `${K.assets}/sprites/v4/light`,
+    glyphs: `${assetsUrl}/fonts/{fontstack}/{range}.pbf`,
+    sprite: `${assetsUrl}/sprites/v4/light`,
     sources: {
       protomaps: { type: 'vector', url: `pmtiles://${pmtilesUrl}`,
         attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende' },
