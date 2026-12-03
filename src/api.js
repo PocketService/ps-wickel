@@ -67,8 +67,12 @@ export function api(db, grenzen, { ip = (c) => netzVon(ipVon(c)) } = {}) {
       const o = ortLesen(db, id);
       return o ? c.json({ ort: o, gezaehlt: false }) : c.json({ fehler: 'nicht gefunden' }, 404);
     }
-    // Ausblenden ist die einzige zerstörerische Stimme: Obergrenze über alle Nutzer zusammen
-    if (merkmal === 'weg' && an && !grenzen.wegGesamt.erlaubt('alle')) return zuViele(c);
+    // Ausblenden ist die einzige zerstörerische Stimme. Erst prüfen, ob der Ort existiert, dann zählen:
+    // je Netz höchstens 5 pro Stunde, über alle höchstens 30 – so kann ein Anschluss den Rest nicht aussperren.
+    if (merkmal === 'weg' && an) {
+      if (!ortLesen(db, id)) return c.json({ fehler: 'nicht gefunden' }, 404);
+      if (!grenzen.wegNetz.erlaubt(wer) || !grenzen.wegGesamt.erlaubt('alle')) return zuViele(c);
+    }
     const anzahl = stimmeZaehlen(db, id, merkmal, an ? +1 : -1);
     if (anzahl === null) return c.json({ fehler: 'nicht gefunden' }, 404);
     an ? grenzen.abgestimmt.merke(schluessel) : grenzen.abgestimmt.vergiss(schluessel);
