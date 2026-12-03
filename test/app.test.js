@@ -157,3 +157,15 @@ test('Netz: IPv6 zählt als /64-Block, IPv4 einzeln', async () => {
   await post(`/api/orte/${id}/stimme`, { merkmal: 'weg' }, '2001:db8:1:2::b');
   assert.equal(ortLesen(db, id)?.zaehler.weg, 1);
 });
+
+test('„gibt es nicht mehr“: unbekannte Orte verbrauchen nichts, je Netz begrenzt', async () => {
+  const { post, db, grenzen } = aufbau();
+  for (let i = 0; i < 40; i++) await post(`/api/orte/${9000 + i}/stimme`, { merkmal: 'weg' }, '10.0.0.66');
+  assert.equal(grenzen.wegGesamt.eintraege.get('alle'), undefined, 'unbekannte Orte dürfen das Gesamtbudget nicht anfassen');
+  const orte = Array.from({ length: 7 }, (_, i) => ({ ref: `node/${i}`, lat: 52.5 + i / 1000, lon: 13.4, name: `O${i}`, art: '', wo: '', gebuehr: 0, oeffnung: '', wert: 'yes' }));
+  osmUebernehmen(db, orte);
+  const ids = db.prepare('SELECT id FROM ort').all().map((x) => x.id);
+  const status = [];
+  for (const id of ids) status.push((await post(`/api/orte/${id}/stimme`, { merkmal: 'weg' }, '10.0.0.77')).status);
+  assert.deepEqual(status.slice(5), [429, 429]);
+});
