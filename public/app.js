@@ -109,6 +109,9 @@ async function laden() {
     const j = await r.json();
     if (nr !== letzteAbfrage) return;
     if (!r.ok) { status(j.zuGross ? 'Näher heranzoomen' : (j.fehler || 'Fehler')); return; }
+    // Im Ausschnitt gilt die Antwort: was nicht mehr drin ist (ausgeblendet), fliegt raus
+    const neu = new Set(j.orte.map((o) => o.id));
+    for (const [id, o] of orte) if (b.contains([o.lon, o.lat]) && !neu.has(id)) orte.delete(id);
     for (const o of j.orte) orte.set(o.id, o);
     karte.getSource('orte')?.setData(geojson());
     const n = j.orte.length;
