@@ -58,7 +58,7 @@ const karte = new maplibregl.Map({
   zoom: 14,
   minZoom: 5,
   maxBounds: [[2, 44], [21, 57]],
-  attributionControl: { compact: true, customAttribution: '<a href="https://github.com/PocketService/ps-wickel">Quellcode</a>' },
+  attributionControl: { compact: true, customAttribution: '<a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="https://github.com/PocketService/ps-wickel">Quellcode</a>' },
 });
 
 function raute(farbe) {

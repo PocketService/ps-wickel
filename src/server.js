@@ -12,6 +12,7 @@ import { neueGrenzen, starteAufraeumen } from './grenzen.js';
 import { planen } from './osm.js';
 import { seite } from './seite.js';
 import { admin } from './admin.js';
+import { impressum, datenschutz } from './rechtliches.js';
 
 export function konfig(env = process.env) {
   return {
@@ -111,6 +112,8 @@ export function baueApp({ db, grenzen, k = konfig(), adminOpt = {} }) {
   app.route('/admin', admin(db, adminOpt));
 
   app.get('/', (c) => c.html(seite(k)));
+  app.get('/impressum', (c) => c.html(impressum()));
+  app.get('/datenschutz', (c) => c.html(datenschutz()));
 
   app.onError((err, c) => {
     console.error(err);

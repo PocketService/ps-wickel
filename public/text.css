@@ -1,0 +1,11 @@
+body.text { overflow: auto; height: auto; max-width: 720px; margin: 0 auto; padding: 16px 16px 48px; line-height: 1.55; }
+.text-kopf { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+.text-kopf .logo { display: inline-block; color: inherit; text-decoration: none; background: var(--flaeche);
+  border: 1.5px solid var(--linie); box-shadow: 2px 2px 0 var(--linie); }
+.text-kopf nav { font: 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+.text h1 { font-size: 28px; letter-spacing: -.02em; margin: 0 0 12px; }
+.text h2 { font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; margin: 28px 0 6px; }
+.text p { margin: 0 0 10px; }
+.text a { color: var(--tinte); text-decoration-color: var(--akzent); text-underline-offset: 2px; }
+.text .kurz { background: var(--flaeche); border: 1.5px solid var(--linie); box-shadow: 2px 2px 0 var(--linie); padding: 10px 12px; }
+.text .stand { margin-top: 28px; font: 11px var(--mono); color: var(--leise); }
